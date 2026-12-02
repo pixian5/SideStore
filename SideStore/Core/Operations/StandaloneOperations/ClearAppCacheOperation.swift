@@ -122,8 +122,10 @@ class ClearAppCacheOperation: BaseStandaloneOperation<StandaloneOperationContext
     }
     
     private func removeUninstalledAppBackupDirectories() async throws {
+        // App Group 不可用时没有共享备份目录，跳过这一步而不是让整个清缓存失败
         guard let backupsDirectory = FileManager.default.appBackupsDirectory else {
-            throw OperationError.missingAppGroup(name: Bundle.baseAltStoreAppGroupID)
+            self.debugLog("[ClearAppCacheOperation] [WARN] 缺少 App Group，跳过未安装 App 的备份目录清理")
+            return
         }
         
         let installedAppBundleIDs = await DatabaseManager.shared.persistentContainer.performBackgroundTask { context in

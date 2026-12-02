@@ -47,10 +47,10 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
 【当前开发进度】
-- v0.7.3：修复重签包启动即弹 `App Group Container Inaccessible`。运行时权限取自主程序
+- v0.7.4：修复重签包启动即弹 `App Group Container Inaccessible`。运行时权限取自主程序
   entitlements，重签后拿不到 `group.com.SideStore.SideStore` 时 `containerURL(...)` 为 nil，
   而上游已拒绝私有兜底库。现改为“优先 App Group，缺失则降级 `Application Support/Database`”，
-  `loadPersistentStores()` 只告警不中断。重打 `LiveContainer+SideStore-0.7.3.ipa`。
+  `loadPersistentStores()` 只告警不中断。重打 `LiveContainer+SideStore-0.7.4.ipa`。
 - v0.7.2：卸载“假失败”修复。`installation_proxy` 卸载成功，但收尾的
   `RemoveBackupDataOperation`（删 `<AppGroup>/Backups/<bundleID>`）失败会把整条流水线判失败，
   列表记录也不摘除。现改为非致命：失败只记 `[WARN]`，并递归 `chflags(0)`/`chmod(0755)` 兜底再删。
@@ -60,7 +60,7 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 - 详细记录：[docs/20261203-0505-当前开发进度-豆包.md](./docs/20261203-0505-当前开发进度-豆包.md)
 
 【下一步待实现】
-- 真机验证 0.7.3 启动/登录/安装/卸载；启动时打印实际 entitlements 与数据库目录；
+- 真机验证 0.7.4 启动/登录/安装/卸载；启动时打印实际 entitlements 与数据库目录；
   设置页提示“共享库/私有库”；签名侧 App Group 根治；私有库→共享库迁移；打包脚本化。
 - 详细记录：[docs/20261203-0505-下一步待实现-豆包.md](./docs/20261203-0505-下一步待实现-豆包.md)
 
