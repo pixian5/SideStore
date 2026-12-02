@@ -78,11 +78,17 @@ open class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
         #if os(tvOS)
         return FileManager.default.cachesDirectory
         #else
-        guard let sharedDirectoryURL = FileManager.default.altstoreSharedDirectory else {
-            return FileManager.default.temporaryDirectory.appendingPathComponent("MissingAppGroupContainer")
+        // 有 App Group 时优先使用共享目录；不可访问时降级到应用私有目录，
+        // 避免内置 SideStore（重签后拿不到 App Group 权限）一启动就卡死。
+        let baseDirectoryURL: URL
+        if let sharedDirectoryURL = FileManager.default.altstoreSharedDirectory {
+            baseDirectoryURL = sharedDirectoryURL
+        } else {
+            baseDirectoryURL = FileManager.default.applicationSupportDirectory
+            debugLog("[PersistentContainer] [WARN] App Group 不可访问，降级使用私有沙盒目录：\(baseDirectoryURL.path)")
         }
         
-        let databaseDirectoryURL = sharedDirectoryURL.appendingPathComponent("Database")
+        let databaseDirectoryURL = baseDirectoryURL.appendingPathComponent("Database")
         try? FileManager.default.createDirectory(at: databaseDirectoryURL, withIntermediateDirectories: true, attributes: nil)
 
         return databaseDirectoryURL
@@ -111,10 +117,9 @@ open class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     
     open func loadPersistentStores() async throws {
         #if !os(tvOS)
-        guard FileManager.default.altstoreSharedDirectory != nil else {
-            throw DatabaseError.missingAppGroup(
-                reason: NSLocalizedString("Unable to access the shared App Group container. Refusing to create or use a private sandbox fallback database.", comment: "")
-            )
+        // 仅告警不中断：App Group 不可用时沿用私有目录，保证 SideStore 能启动
+        if FileManager.default.altstoreSharedDirectory == nil {
+            debugLog("[PersistentContainer] [WARN] 无法访问共享 App Group，改用私有沙盒数据库继续启动；已配置分组=\(Bundle.main.appGroups)")
         }
         #endif
 
