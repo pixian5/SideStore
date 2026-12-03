@@ -51,6 +51,9 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
   entitlements，重签后拿不到 `group.com.SideStore.SideStore` 时 `containerURL(...)` 为 nil，
   而上游已拒绝私有兜底库。现改为“优先 App Group，缺失则降级 `Application Support/Database`”，
   `loadPersistentStores()` 只告警不中断。重打 `LiveContainer+SideStore-0.7.4.ipa`。
+- v0.7.4-ent：更正实际安装方式为 SideStore 自签。SideStore 只读主程序代码签名里的
+  entitlements，未签名 IPA 不会申请 App Group；打包时改用 `ldid` 预签
+  `application-groups=group.com.SideStore.SideStore`，让 SideStore 安装时能申请共享组。
 - v0.7.2：卸载“假失败”修复。`installation_proxy` 卸载成功，但收尾的
   `RemoveBackupDataOperation`（删 `<AppGroup>/Backups/<bundleID>`）失败会把整条流水线判失败，
   列表记录也不摘除。现改为非致命：失败只记 `[WARN]`，并递归 `chflags(0)`/`chmod(0755)` 兜底再删。
