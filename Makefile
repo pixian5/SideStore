@@ -294,6 +294,7 @@ TARGET_ARCHIVE_DIR 	:= sidebackup.xcarchive
 TARGET_NAME 		:= SideBackup.app
 TARGET_DSYM_NAME 	:= SideBackup.app.dSYM
 TARGET_IPA_NAME 	:= SideBackup.ipa
+APP_GROUP_IDENTIFIER ?= com.SideStore.SideStore
 
 
 ALT_APP_SRC_PARENT 	:= $(shell readlink -f "$(ROOT_DIR)")
@@ -364,14 +365,23 @@ copy-sidebackup: checkPaths
 # 	@echo "  fakesign completed"
 # 	@echo ""
 	
-# ipa-sidebackup:
-ipa-sidebackup: checkPaths copy-sidebackup 
-# ipa-sidebackup: checkPaths copy-sidebackup fakesign-sidebackup
+# SideBackup.ipa is embedded unsigned by Xcode when CODE_SIGNING_ALLOWED=NO.
+# SideSign only keeps profile entitlements that already exist in the app's binary,
+# so an unsigned SideBackup would be installed without any App Group and fail at launch.
+# Pre-sign it here with the SideStore App Group (this is a fake signature; SideStore
+# will re-sign the helper when installing it).
+sign-sidebackup: checkPaths
+	@echo "  Pre-signing SideBackup with App Group group.$(APP_GROUP_IDENTIFIER)"
+	@sed 's/\$$(APP_GROUP_IDENTIFIER)/$(APP_GROUP_IDENTIFIER)/g' SideBackup/SideBackup.entitlements > "$(TARGET_BUILD_DIR)/SideBackup.entitlements"
+	ldid -S"$(TARGET_BUILD_DIR)/SideBackup.entitlements" "$(ALT_APP_DST)/SideBackup"
+
+ipa-sidebackup: checkPaths copy-sidebackup sign-sidebackup
 	@echo "  Creating IPA for SideBackup"
 	@rm -rf 	"$(ALT_APP_PAYLOAD_DST)"
 	@mkdir -p 	"$(ALT_APP_PAYLOAD_DST)/$(TARGET_NAME)"
-	@echo " Copying from $(ALT_APP_SRC) into $(ALT_APP_PAYLOAD_DST)"
-	@cp -R -f	"$(ALT_APP_SRC)/." "$(ALT_APP_PAYLOAD_DST)/$(TARGET_NAME)"
+	@echo " Copying from $(ALT_APP_DST) into $(ALT_APP_PAYLOAD_DST)"
+	@cp -R -f	"$(ALT_APP_DST)/." "$(ALT_APP_PAYLOAD_DST)/$(TARGET_NAME)"
+	@rm -f "$(ALT_APP_IPA_DST)"
 	@pushd 		"$(ALT_APP_DST_ARCHIVE)" && zip -r "../../$(ALT_APP_IPA_DST)" Payload || popd
 	@echo "  IPA created: build/SideBackup.ipa"
 

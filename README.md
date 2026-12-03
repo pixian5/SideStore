@@ -47,6 +47,12 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
 【当前开发进度】
+- v0.7.6：修复 SideBackup 启动报 `App Group is not configured`。内嵌 `SideBackup.ipa`
+  在 `CODE_SIGNING_ALLOWED=NO` 归档里未签名，SideSign 会删掉 App 二进制中不存在的
+  `application-groups`；现在 Makefile 在打包前用 `ldid` 预签
+  `group.com.SideStore.SideStore`，并修正 `ipa-sidebackup` 从已签名目录复制。
+  重打 `LiveContainer+SideStore-0.7.6-ent.ipa`。详见
+  [docs/20261203-1739-SideBackup缺少AppGroup权限-豆包.md](./docs/20261203-1739-SideBackup缺少AppGroup权限-豆包.md)。
 - v0.7.5：配对协议兜底。lockdown 握手失败且设备上存在 RPPairing 配对文件时，启动/刷新会自动
   切换 `.rppairing` 重连一次；`migratePairingFiles()` 改为“迁移成功才删 legacy 原文件”，
   避免解析失败把唯一配对记录删掉。重打 `LiveContainer+SideStore-0.7.5-ent.ipa`。
@@ -73,6 +79,8 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 - 详细记录：[docs/20261203-0505-当前开发进度-豆包.md](./docs/20261203-0505-当前开发进度-豆包.md)
 
 【下一步待实现】
+- 真机回归 0.7.6：验证备份流程能正常启动 SideBackup、完成备份/恢复；
+  验证内嵌 SideBackup.ipa 的 App Group entitlement 在安装后仍存在。
 - 真机回归 0.7.5：验证“只剩 lockdown 配对文件”时能自动切 RPPairing 并恢复刷新；
   验证 legacy 迁移失败时原文件仍在。
 - 配对协议：`fetchPairingFile()` 在无显式偏好时保持 RPPairing 优先；显式选择
