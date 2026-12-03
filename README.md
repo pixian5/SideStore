@@ -47,6 +47,11 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
 【当前开发进度】
+- v0.7.5：配对协议兜底。lockdown 握手失败且设备上存在 RPPairing 配对文件时，启动/刷新会自动
+  切换 `.rppairing` 重连一次；`migratePairingFiles()` 改为“迁移成功才删 legacy 原文件”，
+  避免解析失败把唯一配对记录删掉。重打 `LiveContainer+SideStore-0.7.5-ent.ipa`。
+  四层失败完整复盘见
+  [docs/20261203-1357-四层失败完整复盘与0.7.5协议兜底-豆包.md](./docs/20261203-1357-四层失败完整复盘与0.7.5协议兜底-豆包.md)。
 - 2026-12-03：修复安装后刷新/装 App 报 `VPN Connection Error: Lockdown session failed`
   （BrokenPipe / early eof）。设备上 `PairingFile_RemoteRP.plist` 丢失，只剩 9581 字节
   `ALTPairingFile.mobiledevicepairing`，SideStore 因此从 `.rppairing` 切到 `.lockdown`
@@ -68,12 +73,14 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 - 详细记录：[docs/20261203-0505-当前开发进度-豆包.md](./docs/20261203-0505-当前开发进度-豆包.md)
 
 【下一步待实现】
-- 配对协议兜底：`fetchPairingFile()` 同时存在两种文件时优先 RPPairing；
-  lockdown 握手失败且存在 `PairingFile_RemoteRP.plist` 时自动切 RPPairing 重试一次；
-  `migratePairingFiles()` 迁移失败时不得删除 legacy 配对文件。
-- 真机验证 0.7.4 启动/登录/安装/卸载；启动时打印实际 entitlements 与数据库目录；
+- 真机回归 0.7.5：验证“只剩 lockdown 配对文件”时能自动切 RPPairing 并恢复刷新；
+  验证 legacy 迁移失败时原文件仍在。
+- 配对协议：`fetchPairingFile()` 在无显式偏好时保持 RPPairing 优先；显式选择
+  `.lockdown` 时仍尊重用户设置，由失败兜底负责切换。
+- 真机验证 0.7.5 启动/登录/安装/卸载；启动时打印实际 entitlements 与数据库目录；
   设置页提示“共享库/私有库”；签名侧 App Group 根治；私有库→共享库迁移；打包脚本化。
-- 详细记录：[docs/20261203-0505-下一步待实现-豆包.md](./docs/20261203-0505-下一步待实现-豆包.md)
+- 详细记录：[docs/20261203-0505-下一步待实现-豆包.md](./docs/20261203-0505-下一步待实现-豆包.md)、
+  [docs/20261203-1357-四层失败完整复盘与0.7.5协议兜底-豆包.md](./docs/20261203-1357-四层失败完整复盘与0.7.5协议兜底-豆包.md)
 
 ## Licensing
 

@@ -55,6 +55,23 @@ public final class AppBootManager {
                 throw error
             } else {
                 debugLog("[AppBootManager] startMinimuxer(): Minimuxer fetchUDID() based connection test FAILED but PAIRING FILE IS VALID. \(error)")
+
+                // 兜底：当前走的是 lockdown 协议且连接失败，但设备上还留着 RPPairing 配对文件时，
+                // 自动切换协议重试一次。典型场景是配对文件迁移/重置后只剩 9KB lockdown 文件，
+                // 而 LiveContainer 组合包没有 LocalDevVPN 扩展，lockdownd 握手会直接 BrokenPipe。
+                if minimuxerPairingProtocol() == .lockdown,
+                   let remotePairingFile = PairingFileManager.shared.fetchPairingFile(for: .rppairing) {
+                    debugLog("[AppBootManager] lockdown 连接失败，检测到 RPPairing 配对文件，自动切换重试")
+                    do {
+                        try await minimuxerStart(remotePairingFile, preferred: .rppairing)
+                        let deviceUDID = try await fetchUDID(forceLive: true)
+                        debugLog("[AppBootManager] RPPairing 重试成功. UDID: \(deviceUDID)")
+                        self.needsPairingPrompt = false
+                        return
+                    } catch {
+                        debugLog("[AppBootManager] RPPairing 重试失败: \(error)")
+                    }
+                }
             }
         }
     }

@@ -211,11 +211,46 @@ public func ensureMinimuxerReady() async throws {
         )
     }
     if !CellularRefreshManager.shared.isEnabled {
-        try await withRemotePairingRetry {
-            if case .failure(let error) = await isMinimuxerReady() {
-                throw error.asOperationError
+        do {
+            try await withRemotePairingRetry {
+                if case .failure(let error) = await isMinimuxerReady() {
+                    throw error.asOperationError
+                }
             }
+        } catch {
+            // 兜底：lockdown 协议握手失败时，如果存在 RPPairing 配对文件，切换协议重连一次。
+            // 这样配对文件被误重置成只剩 9KB lockdown 记录时，不必手动改设置也能恢复。
+            if await retryWithRemotePairingIfNeeded(after: error) {
+                return
+            }
+            throw error
         }
+    }
+}
+
+/// 当前使用 lockdown 协议且握手失败时，尝试切换到 RPPairing 配对文件并重启 minimuxer。
+/// - Parameter error: 本次连接失败的错误，仅对 VPN/lockdown 类错误触发切换。
+/// - Returns: 切换并重连成功返回 true；不需要切换或切换失败返回 false。
+private func retryWithRemotePairingIfNeeded(after error: Error) async -> Bool {
+    guard let operationError = error as? OperationError,
+          case .invalidVPN = operationError,
+          minimuxerPairingProtocol() == .lockdown,
+          let remotePairingFile = PairingFileManager.shared.fetchPairingFile(for: .rppairing) else {
+        return false
+    }
+
+    debugLog("[SideStore] 检测到 lockdown 协议不可用，尝试切换 RPPairing 配对文件重连")
+    do {
+        try await minimuxerStart(remotePairingFile, preferred: .rppairing)
+        if case .failure(let error) = await isMinimuxerReady() {
+            debugLog("[SideStore] RPPairing 重连后仍不可用: \(error)")
+            return false
+        }
+        debugLog("[SideStore] RPPairing 重连成功")
+        return true
+    } catch {
+        debugLog("[SideStore] RPPairing 重连失败: \(error)")
+        return false
     }
 }
 

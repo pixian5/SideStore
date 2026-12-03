@@ -216,15 +216,24 @@ private extension MaintenanceManager {
 
         let remoteRP = try? PairingFileManager.shared.parse(content: content, preferred: .rppairing)
         let lockdown = try? PairingFileManager.shared.parse(content: content, preferred: .lockdown)
+        var didMigrate = false
         if remoteRP != nil && !fileManager.fileExists(atPath: remoteURL.path) {
             try? content.write(to: remoteURL, atomically: true, encoding: .utf8)
             debugLog("[MaintenanceManager] Migrated remote pairing file to '\(remoteURL.path)'.")
+            didMigrate = true
         }
         if lockdown != nil && !fileManager.fileExists(atPath: lockdownURL.path) {
             try? content.write(to: lockdownURL, atomically: true, encoding: .utf8)
             debugLog("[MaintenanceManager] Migrated lockdown pairing file to '\(lockdownURL.path)'.")
+            didMigrate = true
         }
 
+        // 只有至少成功迁移出一种配对文件，才删除旧文件。
+        // 否则解析失败时会把用户唯一的配对文件删掉，导致下次启动彻底连不上设备。
+        guard didMigrate else {
+            debugLog("[MaintenanceManager] Legacy pairing file could not be parsed, keeping '\(legacyURL.path)' untouched.")
+            return
+        }
         try? fileManager.removeItem(at: legacyURL)
         debugLog("[MaintenanceManager] Removed legacy pairing file '\(legacyURL.path)'.")
     }
