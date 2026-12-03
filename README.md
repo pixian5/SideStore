@@ -47,6 +47,11 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
 【当前开发进度】
+- 2026-12-03：修复安装后刷新/装 App 报 `VPN Connection Error: Lockdown session failed`
+  （BrokenPipe / early eof）。设备上 `PairingFile_RemoteRP.plist` 丢失，只剩 9581 字节
+  `ALTPairingFile.mobiledevicepairing`，SideStore 因此从 `.rppairing` 切到 `.lockdown`
+  走 62078，被对端断开。恢复 439 字节 RPPairing 配对文件后连接恢复正常。
+  详见 [docs/20261203-1341-配对文件协议错配导致VPN连接报错-豆包.md](./docs/20261203-1341-配对文件协议错配导致VPN连接报错-豆包.md)。
 - v0.7.4：修复重签包启动即弹 `App Group Container Inaccessible`。运行时权限取自主程序
   entitlements，重签后拿不到 `group.com.SideStore.SideStore` 时 `containerURL(...)` 为 nil，
   而上游已拒绝私有兜底库。现改为“优先 App Group，缺失则降级 `Application Support/Database`”，
@@ -63,6 +68,9 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md)
 - 详细记录：[docs/20261203-0505-当前开发进度-豆包.md](./docs/20261203-0505-当前开发进度-豆包.md)
 
 【下一步待实现】
+- 配对协议兜底：`fetchPairingFile()` 同时存在两种文件时优先 RPPairing；
+  lockdown 握手失败且存在 `PairingFile_RemoteRP.plist` 时自动切 RPPairing 重试一次；
+  `migratePairingFiles()` 迁移失败时不得删除 legacy 配对文件。
 - 真机验证 0.7.4 启动/登录/安装/卸载；启动时打印实际 entitlements 与数据库目录；
   设置页提示“共享库/私有库”；签名侧 App Group 根治；私有库→共享库迁移；打包脚本化。
 - 详细记录：[docs/20261203-0505-下一步待实现-豆包.md](./docs/20261203-0505-下一步待实现-豆包.md)
