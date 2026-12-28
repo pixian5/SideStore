@@ -28,3 +28,8 @@
 - 解析 p12 / ASN.1 数据时，长度字段必须检查非负、字节数上限和累加溢出，最后用 `length <= data.count - current` 判界，避免损坏数据导致 SIGTRAP。
 - `useMainProfile` 模式下，扩展 Bundle ID 必须用“主 App 已签名 Bundle ID + 原扩展后缀”，且 Prepare 阶段映射表的键要和 Resign 阶段查询用的 ID 一致。
 - 切换 Apple ID 或重建证书后，LiveContainer 的 `LCCertificateData` 仍是旧证书，启动任意 App 会报“已使用最新证书签名但签名无效”。到 LiveContainer 设置 → 免JIT模式 → 刷新来自SideStore的证书即可。
+
+## 0.7.3 补充（2026-12-29）
+
+- 归档构建使用 `CODE_SIGNING_ALLOWED=NO` 时，内嵌 `SideBackup.ipa` 的二进制没有签名，SideSign 会过滤掉 App Group 权限，SideBackup 启动报缺少 `group.com.SideStore.SideStore`。
+- 归档后必须执行 `make fakesign-sidebackup`（或手动 `ldid -SSideBackup/SideBackup.entitlements` 对 `SideBackup.ipa/Payload/SideBackup.app/SideBackup` 假签名并回填 Zip）。

@@ -5,12 +5,12 @@
 ## 本地开发进度（pixian5）
 
 【当前开发进度】
-- 0.7.2：修复 CodeSignKit ASN.1 TLV 长度溢出导致的更新闪退（fork `f522699`）；修复 Use Main Profile 下扩展 Bundle ID 被写成主 App Bundle ID 的占位符报错；归档编译成功并重建组合包。
-- 详细记录：[docs/20261229-0158-当前开发进度-豆包.md](./docs/20261229-0158-当前开发进度-豆包.md)、[docs/20261229-0158-ASN1崩溃与扩展占位符修复-豆包.md](./docs/20261229-0158-ASN1崩溃与扩展占位符修复-豆包.md)
+- 0.7.3：修复归档内 SideBackup.ipa 缺少 App Group entitlement 导致 SideBackup 无法启动；升级版本并重建组合包。
+- 详细记录：[docs/20261229-0208-当前开发进度-豆包.md](./docs/20261229-0208-当前开发进度-豆包.md)、[docs/20261229-0208-SideBackup权限与0.7.3重建-豆包.md](./docs/20261229-0208-SideBackup权限与0.7.3重建-豆包.md)
 
 【下一步待实现】
-- 总输g先刷新 LiveContainer 来自 SideStore 的证书，再覆盖安装 `LiveContainer+SideStore-0.7.2-3.8.19-zh.ipa`，验证更新不闪退及 YouTube 安装。
-- 详细计划：[docs/20261229-0158-下一步待实现-豆包.md](./docs/20261229-0158-下一步待实现-豆包.md)
+- 覆盖安装 `LiveContainer+SideStore-0.7.3-3.8.19-zh.ipa`，测试更新与 SideBackup。
+- 详细计划：[docs/20261229-0208-下一步待实现-豆包.md](./docs/20261229-0208-下一步待实现-豆包.md)
 
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
