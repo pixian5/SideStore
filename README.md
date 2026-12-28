@@ -2,6 +2,18 @@
 
 > SideStore is an *untethered, community driven* alternative app store for non-jailbroken iOS devices 
 
+## 本地开发进度（pixian5）
+
+【当前开发进度】
+- 0.7.1：修复 Apple GSA `init`/`complete` 缺少应用标识头导致的 `-20970` 登录失败；SideSign 修复见 `pixian5/SideSign` 提交 `7b2e378`；归档编译成功，组合包在 LiveContainer 仓库生成。
+- 详细记录：[docs/20261229-0121-当前开发进度-豆包.md](./docs/20261229-0121-当前开发进度-豆包.md)、[docs/20261229-0121-GSA登录-20970请求头修复-豆包.md](./docs/20261229-0121-GSA登录-20970请求头修复-豆包.md)
+
+【下一步待实现】
+- 通过 iLoader 覆盖安装 `LiveContainer+SideStore-0.7.1-3.8.19-zh.ipa` 并完成 Apple ID 登录、YouTube IPA 安装验收。
+- 详细计划：[docs/20261229-0121-下一步待实现-豆包.md](./docs/20261229-0121-下一步待实现-豆包.md)
+
+文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
+
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://makeapullrequest.com)
 [![Nightly SideStore build](https://github.com/SideStore/SideStore/actions/workflows/nightly.yml/badge.svg)](https://github.com/SideStore/SideStore/actions/workflows/nightly.yml)

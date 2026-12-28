@@ -1,0 +1,24 @@
+# Apple GSA 登录与侧载经验
+
+## -20970 不是账号密码错误
+
+2026-12-25 起，Apple 的 GSA `init`/`complete` 密码交换请求若没有应用标识，直接返回 `-20970`（提示“账号信息输入错误”）。即使密码正确、Anisette provisioning 和 `get_headers` 都成功，也会在登录阶段卡住。
+
+修复入口在 SideSign `Sources/DeveloperPortal/Authentication.swift` → `sendAuthenticationRequest`，为 `o == "init"` 和 `"complete"` 增加任意非空的应用标识头即可：
+
+- `X-Apple-Client-App-Name`
+- `X-Apple-I-Client-Bundle-Id`
+
+不要把希望放在 SideStore 设置页的 `GrandSlam Auth App`（`X-Apple-App-Info`）上：它只用于后续 token/developer 请求，`sendAuthenticationRequest` 没有发送它。
+
+## 排查顺序
+
+1. 先看 Anisette：`/v3/client_info`、V3 provisioning、`/v3/get_headers` 是否成功；
+2. 再看 SideSign 的 `init`/`complete` 是否带了应用标识头；
+3. 若出现 `-29004`，再考虑 Apple 对新 macOS ADI identity 的接受率问题，不要和 `-20970` 混在一起排查。
+
+## 本地构建
+
+- SideStore 归档用 `CODE_SIGNING_ALLOWED=NO` 可成功产出未签名 `SideStore.app`；
+- 组合包必须把 `SideStore.app` 改造成 `Frameworks/SideStoreApp.framework`（dylibify）并保留其 `OpenSSL.framework`、`SideBackup.ipa`、`LCAppInfo.plist`；
+- 修完 SideSign 后，二进制里应能用 `strings` 搜到两个新 header 字符串，作为编译是否真正包含修复的硬校验。
