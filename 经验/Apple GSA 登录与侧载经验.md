@@ -33,3 +33,12 @@
 
 - 归档构建使用 `CODE_SIGNING_ALLOWED=NO` 时，内嵌 `SideBackup.ipa` 的二进制没有签名，SideSign 会过滤掉 App Group 权限，SideBackup 启动报缺少 `group.com.SideStore.SideStore`。
 - 归档后必须执行 `make fakesign-sidebackup`（或手动 `ldid -SSideBackup/SideBackup.entitlements` 对 `SideBackup.ipa/Payload/SideBackup.app/SideBackup` 假签名并回填 Zip）。
+
+## 0.7.4 补充（2026-12-29）
+
+- 组合包里 **主 App 自身**也必须先假签名带 App Group 与 keychain-access-groups entitlements，不只是扩展。归档 `CODE_SIGNING_ALLOWED=NO` 会导致主二进制完全无签名：
+  1. SideStore 自更新时 `FetchProvisioningProfilesOperation.updateAppGroups` 读不到 `targetAppBundle.entitlements` 中的 app groups，直接跳过把 App Group 写进 profile；
+  2. `ResignAppOperation` 的 SideSign 再按“原 App 有该 key 才保留”过滤，把 App Group 删掉；
+  3. 覆盖升级后启动报 `missingAppGroup` / `App Group Container Inaccessible` 并 SIGABRT。
+- 打包前用 `ldid -S` 给 `LiveContainer`、`LiveProcess`、`LaunchAppExtension`、`ShareExtension` 全部写入解析后的 entitlements（Team `F6T7TTHW2L`、`group.com.SideStore.SideStore`、`group.com.rileytestut.AltStore`、keychain 前缀 `F6T7TTHW2L.`）；解包后逐个 `ldid -e` 检查 App Group/Keychain 行，不能只看主 App 版本号。
+- 覆盖升级失败后 SideStore 内置 Install from URL 已不可用，必须用同一 Team 的签名工具（iloader/Sideloadly 切到同一 Apple ID）覆盖安装；换 Team 会生成新 Bundle ID，撞免费账号 3 App 上限，不要用换 Team 或删既有 App 的方式绕过。

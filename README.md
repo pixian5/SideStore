@@ -5,12 +5,12 @@
 ## 本地开发进度（pixian5）
 
 【当前开发进度】
-- 0.7.3：修复归档内 SideBackup.ipa 缺少 App Group entitlement 导致 SideBackup 无法启动；升级版本并重建组合包。
-- 详细记录：[docs/20261229-0208-当前开发进度-豆包.md](./docs/20261229-0208-当前开发进度-豆包.md)、[docs/20261229-0208-SideBackup权限与0.7.3重建-豆包.md](./docs/20261229-0208-SideBackup权限与0.7.3重建-豆包.md)
+- 0.7.4：给组合包主 App 与扩展补 entitlements 假签名，修复 0.7.3 覆盖升级后启动报 `missingAppGroup` / App Group Container Inaccessible。
+- 详细记录：[docs/20261229-0238-当前开发进度-豆包.md](./docs/20261229-0238-当前开发进度-豆包.md)、[docs/20261229-0238-主App缺失AppGroup权限与0.7.4-豆包.md](./docs/20261229-0238-主App缺失AppGroup权限与0.7.4-豆包.md)
 
 【下一步待实现】
-- 覆盖安装 `LiveContainer+SideStore-0.7.3-3.8.19-zh.ipa`，测试更新与 SideBackup。
-- 详细计划：[docs/20261229-0208-下一步待实现-豆包.md](./docs/20261229-0208-下一步待实现-豆包.md)
+- 用 `sbbz6@icloud.com` Team `F6T7TTHW2L` 覆盖安装 `LiveContainer+SideStore-0.7.4-3.8.19-zh.ipa`，验证启动、SideBackup 与自更新；不得删除 YouTube、掌上公交。
+- 详细计划：[docs/20261229-0238-下一步待实现-豆包.md](./docs/20261229-0238-下一步待实现-豆包.md)
 
 文档总览见 [文档索引.md](./文档索引.md)，分类经验见 [经验/](./经验/)。
 
