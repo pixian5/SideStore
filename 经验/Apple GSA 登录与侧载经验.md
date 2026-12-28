@@ -22,3 +22,9 @@
 - SideStore 归档用 `CODE_SIGNING_ALLOWED=NO` 可成功产出未签名 `SideStore.app`；
 - 组合包必须把 `SideStore.app` 改造成 `Frameworks/SideStoreApp.framework`（dylibify）并保留其 `OpenSSL.framework`、`SideBackup.ipa`、`LCAppInfo.plist`；
 - 修完 SideSign 后，二进制里应能用 `strings` 搜到两个新 header 字符串，作为编译是否真正包含修复的硬校验。
+
+## 0.7.2 补充（2026-12-29）
+
+- 解析 p12 / ASN.1 数据时，长度字段必须检查非负、字节数上限和累加溢出，最后用 `length <= data.count - current` 判界，避免损坏数据导致 SIGTRAP。
+- `useMainProfile` 模式下，扩展 Bundle ID 必须用“主 App 已签名 Bundle ID + 原扩展后缀”，且 Prepare 阶段映射表的键要和 Resign 阶段查询用的 ID 一致。
+- 切换 Apple ID 或重建证书后，LiveContainer 的 `LCCertificateData` 仍是旧证书，启动任意 App 会报“已使用最新证书签名但签名无效”。到 LiveContainer 设置 → 免JIT模式 → 刷新来自SideStore的证书即可。

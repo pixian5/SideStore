@@ -111,13 +111,23 @@ final class ResignAppOperation: BasePipelineOperation<InstallAppOperationContext
         
         for appExtension in appBundle.appExtensions {
             let updatedAppExBundleId = appExtension.bundleIdentifier.replacingOccurrences(of: targetAppBundle.bundleIdentifier, with: bundleIdentifier)
-            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: appexBundleIds)
+            // useMainProfile 模式下所有扩展共用主 App 的 profile，最终 Bundle ID 必须是
+            // “主 App 已签名 Bundle ID + 扩展后缀”，否则 iOS 扩展占位符校验会报错。
+            var extensionBundleIDOverride: String?
+            if context.useMainProfile,
+               let mainProfile = profiles[bundleIdentifier] ?? profiles.values.first,
+               appExtension.bundleIdentifier.hasPrefix(targetAppBundle.bundleIdentifier + ".")
+            {
+                let suffix = String(appExtension.bundleIdentifier.dropFirst(targetAppBundle.bundleIdentifier.count))
+                extensionBundleIDOverride = mainProfile.bundleIdentifier + suffix
+            }
+            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: appexBundleIds, bundleIDOverride: extensionBundleIDOverride)
         }
         
         return appBundleURL
     }
     
-    private func prepare(_ appBundle: ALTApplication, bundleID identifier: String?, additionalInfoDictionaryValues: [String: Any] = [:], profiles: [String: ALTProvisioningProfile], appexBundleIds: [String: String]) throws {
+    private func prepare(_ appBundle: ALTApplication, bundleID identifier: String?, additionalInfoDictionaryValues: [String: Any] = [:], profiles: [String: ALTProvisioningProfile], appexBundleIds: [String: String], bundleIDOverride: String? = nil) throws {
         guard let identifier else {
             throw OperationError.invalidParameters("Bundle is missing bundle identifier.")
         }
@@ -129,7 +139,7 @@ final class ResignAppOperation: BasePipelineOperation<InstallAppOperationContext
         }
         var infoDictionary = parser.rawDictionary as [String: Any]
         
-        let newBundleID = appexBundleIds[identifier] ?? profile.bundleIdentifier
+        let newBundleID = bundleIDOverride ?? appexBundleIds[identifier] ?? profile.bundleIdentifier
         infoDictionary[kCFBundleIdentifierKey as String] = newBundleID
 
         // Fix-up BGTaskScheduler identifiers so they stay under the new bundle ID.
